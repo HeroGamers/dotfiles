@@ -17,6 +17,10 @@ wg_server_pubkey := "e784IO8IPkTKO6sZSDZ4XVnZliEFQWp3Pt+cRfcGj1I="
 default:
     @just --list
 
+# Report tagged TODOs that are ready for review
+review-todos:
+    @python3 scripts/review-todos.py
+
 # Format all supported files with the flake's treefmt configuration
 fmt:
     nix fmt --accept-flake-config

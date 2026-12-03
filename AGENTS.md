@@ -58,6 +58,8 @@ The NixOS configuration names are `ctf-vm`, `flareon`, `hacktop`,
 12. This repository follows unstable nixpkgs. Verify changing NixOS and Home
     Manager options and package names against the pinned flake or current
     upstream documentation instead of relying only on memory.
+13. After updating flake inputs, run `just review-todos`. Review any triggered
+    comments against the new pins. The trigger syntax is documented in README.md.
 
 ## Development environment
 

@@ -27,3 +27,21 @@ private inputs.
 
 Coding agents should start with [AGENTS.md](AGENTS.md). Tool-specific instruction
 files only delegate to that canonical guidance.
+
+### Reviewing tagged TODOs
+
+Run `just review-todos` after updating flake inputs, or whenever you want to
+check upstream progress. Put one trigger in a tracked source comment and write
+the action after it, for example `TODO(nix-direnv@3.2.0): Retest the backport.`
+The action can include related issues or PRs for context.
+
+| Trigger | When to review |
+| --- | --- |
+| `TODO(owner/repo#123)` | The GitHub issue closes or the PR merges. A PR closed without merging is reported separately. |
+| `TODO(nixpkgs#abcdef1)` | The locked GitHub input contains that commit. Use a root input name and a 7–40 digit hexadecimal SHA. |
+| `TODO(nix-direnv@3.2.0)` | The pinned nixpkgs package version on the current system differs from the recorded version. |
+| `TODO(date:2027-03-01)` | The local date reaches or passes the review date. |
+
+Plain `TODO:` comments remain manual. GitHub issue and ancestry lookups use
+the public GitHub API. Due items are advisory. A malformed tag or a failed
+lookup produces a nonzero exit so an incomplete review is visible.

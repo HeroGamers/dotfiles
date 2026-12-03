@@ -72,8 +72,7 @@
     command = "${pkgs.lib.getExe pkgs.editorconfig-checker}";
     options = [
       "-disable-indent-size"
-      # TODO: Remove this once this upstream issue is fixed:
-      #   https://github.com/editorconfig-checker/editorconfig-checker/issues/505
+      # TODO(editorconfig-checker/editorconfig-checker#505): Retest charset checks and remove -disable-charset if fixed.
       "-disable-charset"
     ];
     includes = [ "*" ];

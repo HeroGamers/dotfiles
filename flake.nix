@@ -173,6 +173,7 @@
                   keep-sorted
                   nix-output-monitor
                   nixfmt
+                  python3
                   ripgrep
                   sops
                 ])
