@@ -60,9 +60,23 @@
   #   1500 (mkAfter): Last to run configuration
   programs.zsh =
     let
+      direnv = lib.getExe config.programs.direnv.package;
       extraFirstInit = lib.mkOrder 1 ''
         # Load profiling module
         #zmodload zsh/zprof
+
+        # nix shell prepends package bins to the inherited PATH. Let direnv
+        # reload the project on top of those bins so unloading it preserves them.
+        if [[ -n $NS_DIRENV_PARENT_PATH && -n $DIRENV_DIR && $PATH == *:"$NS_DIRENV_PARENT_PATH" ]]; then
+          ns_package_bins=''${PATH%:"$NS_DIRENV_PARENT_PATH"}
+          eval "$(builtin cd -q / && ${direnv} export zsh)"
+          export PATH="$ns_package_bins:$PATH"
+          eval "$(${direnv} export zsh)"
+          # Keep explicitly requested tools first even if the project provides them.
+          path=("''${(@s.:.)ns_package_bins}" "''${path[@]}")
+          unset ns_package_bins
+        fi
+        unset NS_DIRENV_PARENT_PATH
       '';
       afterCompInit = lib.mkOrder 1100 ''
         # Load suggestions once the line editor is idle.
@@ -90,8 +104,10 @@
           fi
         }
 
-        # Define a function to use nix-shell-wrapper
         function nix_shell_wrapper() {
+          if [[ -n $DIRENV_DIR && $1 != shell && $1 != flake ]]; then
+            local -x NS_DIRENV_PARENT_PATH="$PATH"
+          fi
           ${
             inputs.nix-shell-wrapper.packages.${pkgs.stdenv.hostPlatform.system}.default
           }/bin/nix-shell-wrapper "$@"
