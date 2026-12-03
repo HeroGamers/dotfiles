@@ -24,7 +24,23 @@
   programs.direnv = {
     enable = true;
     enableZshIntegration = true;
-    nix-direnv.enable = true;
+    nix-direnv = {
+      enable = true;
+      # 3.2.0 touches the watched profile .rc on cache hits, so shells reload each other.
+      # TODO(nix-direnv@3.2.0): Retest the stock package in two shells and drop the backport if fixed. See nix-community/nix-direnv#786.
+      package = lib.mkIf (pkgs.nix-direnv.version == "3.2.0") (
+        pkgs.nix-direnv.overrideAttrs {
+          src = pkgs.nix-direnv.unresholved.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [
+              (pkgs.fetchpatch {
+                url = "https://github.com/nix-community/nix-direnv/commit/94e4fe0c96eb995cc29725e09cd7168b8e7fe886.patch";
+                hash = "sha256-nhIKPK3Mw6y3Ef5c0M51Pm1IAyeWPm1qeA++UXUfbY4=";
+              })
+            ];
+          });
+        }
+      );
+    };
   };
 
   # Zellij
