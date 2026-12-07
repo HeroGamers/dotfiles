@@ -46,8 +46,7 @@
   # Zellij
   programs.zellij = {
     enable = lib.mkDefault true;
-    enableZshIntegration = lib.mkDefault true;
-    exitShellOnExit = true;
+    enableZshIntegration = false;
     settings = {
       show_startup_tips = false;
     };
@@ -105,8 +104,10 @@
         bindkey "^[[F" end-of-line
         bindkey "^[[3~" delete-char
 
-        # Remote hosts may lack terminfo for Kitty or a Zellij pane.
-        if [[ $TERM == xterm-kitty || -n $ZELLIJ ]]; then
+        # Remote hosts may lack Kitty, Rex, or Zellij terminfo.
+        if [[ $TERM == xterm-kitty || -n $ZELLIJ ${
+          lib.optionalString (!config.programs.rex.sshGuard) "|| $TERM == xterm-rex"
+        } ]]; then
           alias ssh='TERM=xterm-256color ssh'
         fi
 
@@ -146,6 +147,13 @@
 
       initContent = lib.mkMerge [
         extraFirstInit
+        (lib.mkIf config.programs.zellij.enable (
+          lib.mkOrder 200 ''
+            if [[ -z $REX_BLOCK && -z $ZELLIJ && $TERM != dumb ]]; then
+              exec zellij
+            fi
+          ''
+        ))
         afterCompInit
         lastInit
       ];

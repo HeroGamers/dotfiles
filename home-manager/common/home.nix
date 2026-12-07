@@ -1,6 +1,11 @@
 # This is your home-manager configuration file
 # Use this to configure your home environment (it replaces ~/.config/nixpkgs/home.nix)
-{ lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 {
   # You can import other home-manager modules here
   imports = [
@@ -8,7 +13,7 @@
     # inputs.self.homeManagerModules.example
 
     # Or modules exported from other flakes (such as nix-colors):
-    # inputs.nix-colors.homeManagerModules.default
+    inputs.rex.homeManagerModules.default
 
     # You can also split up your configuration and import pieces of it here:
     ./nvim
@@ -21,6 +26,9 @@
     # Theme
     ./theme.nix
   ];
+
+  programs.rex.sshGuard = config.programs.ssh.enable;
+  services.rex.enable = lib.mkDefault true;
 
   # Set your username
   home = {

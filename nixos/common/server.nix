@@ -10,6 +10,9 @@
     inputs.self.nixosModules.tailscale-routing
   ];
 
+  # Keep personal Rex sessions alive after the last SSH logout.
+  users.users.hero.linger = true;
+
   # Bootloader
   boot.loader = {
     systemd-boot.enable = lib.mkDefault true;
