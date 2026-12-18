@@ -53,6 +53,14 @@
     mode = "0400";
   };
 
+  sops.secrets.ssh-sensors = {
+    sopsFile = ../../secrets/worktop/ssh-sensors.json;
+    format = "json";
+    key = "ssh_config";
+    owner = "hero";
+    mode = "0400";
+  };
+
   environment.systemPackages = with pkgs; [
     # keep-sorted start
     elastic-package # Elastic integrations development tool

@@ -1,9 +1,11 @@
 {
+  osConfig,
   ...
 }:
 {
   programs.ssh = {
     enable = true;
+    includes = [ osConfig.sops.secrets.ssh-sensors.path ];
 
     settings = {
       "nuc01" = {
