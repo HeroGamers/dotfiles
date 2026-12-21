@@ -149,7 +149,7 @@
         extraFirstInit
         (lib.mkIf config.programs.zellij.enable (
           lib.mkOrder 200 ''
-            if [[ -z $REX_BLOCK && -z $ZELLIJ && $TERM != dumb ]]; then
+            if [[ -z $REX_BLOCK && -z $TERN_PANE && -z $ZELLIJ && $TERM != dumb ]]; then
               exec zellij
             fi
           ''
