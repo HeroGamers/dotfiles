@@ -149,7 +149,10 @@
         extraFirstInit
         (lib.mkIf config.programs.zellij.enable (
           lib.mkOrder 200 ''
-            if [[ -z $REX_BLOCK && -z $TERN_PANE && -z $ZELLIJ && $TERM != dumb ]]; then
+            # Rex and Tern multiplex themselves. Tern's Linux panes set TERN_PANE;
+            # its Windows app reaches WSL shells only through the WSLENV it extends.
+            if [[ -z $REX_BLOCK && -z $TERN_PANE && $WSLENV != *TERN_WSL_INTEGRATION* \
+              && -z $ZELLIJ && $TERM != dumb ]]; then
               exec zellij
             fi
           ''
