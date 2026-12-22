@@ -111,6 +111,12 @@
           alias ssh='TERM=xterm-256color ssh'
         fi
 
+        # Tern draws Kitty graphics but its WSLENV drops TERM_PROGRAM, and Codex
+        # does not recognize Tern. Present as Kitty so Codex can render images.
+        if [[ $WSLENV == *TERN_WSL_INTEGRATION* && -z $TERM_PROGRAM ]]; then
+          function codex() { TERM_PROGRAM=kitty command codex "$@" }
+        fi
+
         # uv + virtualenvs need LD_LIBRARY_PATH directly; keep it scoped to uv only.
         # https://wiki.nixos.org/wiki/Python#Running_Python_packages_which_requires_compilation_and/or_contains_libraries_precompiled_without_nix
         function uvld() {
