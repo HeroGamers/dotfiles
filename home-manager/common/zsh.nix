@@ -117,6 +117,32 @@
           function codex() { TERM_PROGRAM=kitty command codex "$@" }
         fi
 
+        # `codex resume` only lists sessions from the signed-in account, but
+        # resuming by id works across accounts. Pick from all of them.
+        # -a also includes non-interactive (exec) sessions.
+        function codex-pick() {
+          local sources="'cli','vscode'"
+          if [[ $1 == -a ]]; then
+            sources+=",'exec'"
+            shift
+          fi
+          local db=''${CODEX_HOME:-$HOME/.codex}/state_5.sqlite
+          local id
+          id=$(${lib.getExe pkgs.sqlite} -readonly -separator $'\t' "$db" "
+            SELECT id,
+                   datetime(updated_at, 'unixepoch', 'localtime'),
+                   replace(cwd, '$HOME', '~'),
+                   replace(replace(coalesce(nullif(name, '''), nullif(title, '''), preview), char(9), ' '), char(10), ' '),
+                   replace(replace(first_user_message, char(9), ' '), char(10), ' ')
+            FROM threads
+            WHERE archived = 0 AND thread_source = 'user' AND source IN ($sources)
+            ORDER BY updated_at DESC" |
+            fzf --delimiter=$'\t' --with-nth=2,3,4 --no-sort \
+              --preview='echo {5}' --preview-window=down,30%,wrap |
+            cut -f1) || return
+          [[ -n $id ]] && codex resume "$id" "$@"
+        }
+
         # uv + virtualenvs need LD_LIBRARY_PATH directly; keep it scoped to uv only.
         # https://wiki.nixos.org/wiki/Python#Running_Python_packages_which_requires_compilation_and/or_contains_libraries_precompiled_without_nix
         function uvld() {
