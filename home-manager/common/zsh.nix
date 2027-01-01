@@ -129,16 +129,23 @@
           local db=''${CODEX_HOME:-$HOME/.codex}/state_5.sqlite
           local id
           id=$(${lib.getExe pkgs.sqlite} -readonly -separator $'\t' "$db" "
+            WITH t AS (SELECT *, max(unixepoch() - updated_at, 0) AS age FROM threads)
             SELECT id,
+                   printf('%4s', CASE
+                     WHEN age < 60 THEN age || 's'
+                     WHEN age < 3600 THEN (age / 60) || 'm'
+                     WHEN age < 86400 THEN (age / 3600) || 'h'
+                     ELSE (age / 86400) || 'd'
+                   END),
                    datetime(updated_at, 'unixepoch', 'localtime'),
                    replace(cwd, '$HOME', '~'),
                    replace(replace(coalesce(nullif(name, '''), nullif(title, '''), preview), char(9), ' '), char(10), ' '),
                    replace(replace(first_user_message, char(9), ' '), char(10), ' ')
-            FROM threads
+            FROM t
             WHERE archived = 0 AND thread_source = 'user' AND source IN ($sources)
             ORDER BY updated_at DESC" |
-            fzf --delimiter=$'\t' --with-nth=2,3,4 --no-sort \
-              --preview='echo {5}' --preview-window=down,30%,wrap |
+            fzf --delimiter=$'\t' --with-nth=2,3,4,5 --no-sort \
+              --preview='echo {6}' --preview-window=down,30%,wrap |
             cut -f1) || return
           [[ -n $id ]] && codex resume "$id" "$@"
         }
